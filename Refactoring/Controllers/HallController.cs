@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection.Metadata;
+using Refactoring.Models.Pagination;
 
 namespace Refactoring.Controllers
 {
@@ -146,17 +147,25 @@ namespace Refactoring.Controllers
         public async Task<IActionResult> GetList(
             [FromQuery] int page = 0,
             [FromQuery] int size = 20,
-            [FromQuery] string search = null, 
-            [FromQuery] string sortBy = "Number") 
+            [FromQuery] string search = null,
+            [FromQuery] string sortBy = "Number")
         {
             try
             {
-                
-                if (page < 0) page = 0;
-                if (size < minPageSize) size = minPageSize;
-                if (size > maxPageSize) size = maxPageSize;
+                var paginationParams = new PaginationParams
+                {
+                    Page = page,
+                    Size = size,
+                    Search = search,
+                    SortBy = sortBy
+                };
+                paginationParams.Normalize();
 
-                var result = await _hallService.GetListAsync(page, size);
+                if (paginationParams.Page < 0) paginationParams.Page = 0;
+                if (paginationParams.Size < minPageSize) paginationParams.Size = minPageSize;
+                if (paginationParams.Size > maxPageSize) paginationParams.Size = maxPageSize;
+
+                var result = await _hallService.GetListAsync(paginationParams);
                 
                 
                 return Ok(new

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Refactoring.Models.Pagination;
 
 namespace Refactoring.Controllers
 {
@@ -169,25 +170,33 @@ namespace Refactoring.Controllers
         public async Task<IActionResult> GetCategoryListAsync(
             [FromQuery] int page = 0,
             [FromQuery] int size = 20,
-            [FromQuery] string search = null, 
-            [FromQuery] string sortBy = "name", 
-            [FromQuery] bool includeInactive = false) 
+            [FromQuery] string search = null,
+            [FromQuery] string sortBy = "name",
+            [FromQuery] bool includeInactive = false)
         {
             try
             {
-                
-                if (page < 0) page = 0;
-                if (size < 1) size = 1;
-                if (size > 100) size = 100;
+                var paginationParams = new PaginationParams
+                {
+                    Page = page,
+                    Size = size,
+                    Search = search,
+                    SortBy = sortBy
+                };
+                paginationParams.Normalize();
+
+                if (paginationParams.Page < 0) paginationParams.Page = 0;
+                if (paginationParams.Size < 1) paginationParams.Size = 1;
+                if (paginationParams.Size > 100) paginationParams.Size = 100;
 
                 
-                if (page == 0 && string.IsNullOrEmpty(search) && sortBy == "name")
+                if (paginationParams.Page == 0 && string.IsNullOrEmpty(paginationParams.Search) && paginationParams.SortBy == "name")
                 {
                     var cacheKey = "category_list_first_page";
-                    if (_categoryCache.ContainsKey(Guid.Empty) && 
+                    if (_categoryCache.ContainsKey(Guid.Empty) &&
                         _categoryCache[Guid.Empty] > DateTime.UtcNow.AddMinutes(-5))
                     {
-                        var cachedResult = await _seatCategoryService.GetListAsync(page, size);
+                        var cachedResult = await _seatCategoryService.GetListAsync(paginationParams);
                         return Ok(new
                         {
                             success = true,
@@ -199,11 +208,11 @@ namespace Refactoring.Controllers
                     }
                 }
 
-                
-                var result = await _seatCategoryService.GetListAsync(page, size);
+
+                var result = await _seatCategoryService.GetListAsync(paginationParams);
 
                 
-                if (page == 0 && string.IsNullOrEmpty(search) && sortBy == "name")
+                if (paginationParams.Page == 0 && string.IsNullOrEmpty(paginationParams.Search) && paginationParams.SortBy == "name")
                 {
                     _categoryCache[Guid.Empty] = DateTime.UtcNow;
                 }
@@ -263,9 +272,9 @@ namespace Refactoring.Controllers
                 if (_categoryCache.ContainsKey(id) && _categoryCache[id] > DateTime.UtcNow.AddMinutes(-10))
                 {
                     var cachedCategory = await _seatCategoryService.GetByIdAsync(id);
-                    return Ok(new { 
+                    return Ok(new {
                         success = true,
-                        Hall = cachedCategory,
+                        Category = cachedCategory,
                         fromCache = true,
                         cachedAt = _categoryCache[id]
                     });
@@ -278,10 +287,10 @@ namespace Refactoring.Controllers
                 _categoryCache[id] = DateTime.UtcNow;
 
                 
-                return Ok(new { 
+                return Ok(new {
                     success = true,
-                    Hall = hall,
-                    additionalInfo = new { 
+                    Category = hall,
+                    additionalInfo = new {
                         createdRecently = _recentlyCreatedCategories.Contains(id),
                         usageCount = await GetCategoryUsageCountAsync(id),
                         canEdit = User.Identity.IsAuthenticated

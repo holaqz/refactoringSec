@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Refactoring.Models.Pagination;
 
 public class SeatCategoryService : ISeatCategoryService
 {
@@ -29,23 +30,19 @@ public class SeatCategoryService : ISeatCategoryService
         return seatCategory;
     }
 
-    public async Task<PaginationResponse<SeatCategory>> GetListAsync(int page, int size)
+    public async Task<PaginationResponse<SeatCategory>> GetListAsync(PaginationParams paginationParams)
     {
-        if (page < 0) page = 0;
-        if (size < 1) size = 1;
-        if (size > 100) size = 100;
+        paginationParams.Normalize();
 
         var query = _context.SeatCategories.OrderBy(h => h.Name);
 
         var total = await query.CountAsync();
 
-        var totalPages = (int)Math.Ceiling(total / (double)size);
-
-        var skip = page * size;
+        var totalPages = (int)Math.Ceiling(total / (double)paginationParams.Size);
 
         var data = await query
-            .Skip(skip)
-            .Take(size)
+            .Skip(paginationParams.Offset)
+            .Take(paginationParams.Size)
             .ToListAsync();
 
         return new PaginationResponse<SeatCategory>
@@ -53,8 +50,8 @@ public class SeatCategoryService : ISeatCategoryService
             Data = data,
             Pagination = new PaginationInfo
             {
-                Page = page,
-                Limit = size,
+                Page = paginationParams.Page,
+                Limit = paginationParams.Size,
                 Total = total,
                 Pages = totalPages
             }

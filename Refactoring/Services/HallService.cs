@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
+using Refactoring.Models.Pagination;
 
 public class HallService : IHallService
 {
@@ -80,14 +81,11 @@ public class HallService : IHallService
     }
 
     
-    public async Task<PaginationResponse<Hall>> GetListAsync(int page, int size)
+    public async Task<PaginationResponse<Hall>> GetListAsync(PaginationParams paginationParams)
     {
-        
-        if (page < 0) page = 0;
-        if (size < 1) size = 1;
-        if (size > 100) size = 100;
+        paginationParams.Normalize();
 
-        
+
         var query = _context.Halls
             .OrderBy(h => h.Number)
             .Select(u => new Hall
@@ -101,23 +99,22 @@ public class HallService : IHallService
             });
 
         var total = await query.CountAsync();
-        var totalPages = (int)Math.Ceiling(total / (double)size);
-        var skip = page * size;
+        var totalPages = (int)Math.Ceiling(total / (double)paginationParams.Size);
 
-        
+
         var data = await query
-            .Skip(skip)
-            .Take(size)
+            .Skip(paginationParams.Offset)
+            .Take(paginationParams.Size)
             .ToListAsync();
 
-        
+
         return new PaginationResponse<Hall>
         {
             Data = data,
             Pagination = new PaginationInfo
             {
-                Page = page,
-                Limit = size,
+                Page = paginationParams.Page,
+                Limit = paginationParams.Size,
                 Total = total,
                 Pages = totalPages,
             }

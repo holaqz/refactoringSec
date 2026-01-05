@@ -1,7 +1,9 @@
+using Refactoring.Models.Pagination;
+
 public interface IHallService
 {
     Task<Hall> CreateAsync(HallCreate hallCreate);
-    Task<PaginationResponse<Hall>> GetListAsync(int page, int size);
+    Task<PaginationResponse<Hall>> GetListAsync(PaginationParams paginationParams);
 
     Task<Hall> GetByIdAsync(Guid id);
 

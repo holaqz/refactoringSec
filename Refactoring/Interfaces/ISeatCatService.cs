@@ -1,7 +1,9 @@
+using Refactoring.Models.Pagination;
+
 public interface ISeatCategoryService
 {
     Task<SeatCategory> CreateAsync(SeatCategoryCreate seatCategoryCreate);
-    Task<PaginationResponse<SeatCategory>> GetListAsync(int page, int size);
+    Task<PaginationResponse<SeatCategory>> GetListAsync(PaginationParams paginationParams);
 
     Task<SeatCategory> GetByIdAsync(Guid id);
 

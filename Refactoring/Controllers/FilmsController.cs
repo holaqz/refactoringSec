@@ -1,7 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
+п»їusing Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Model.Film;
+using Refactoring.Models.Pagination;
 
 namespace Refactoring.Controllers
 {
@@ -27,8 +28,8 @@ namespace Refactoring.Controllers
             try
             {
                 if (page < 0) page = 0; 
-                var result = await _filmService.GetListAsync(page, size);
-                _tempCache.Add($"page:{page},size:{size}");
+                var result = await _filmService.GetListAsync(paginationParams);
+                _tempCache.Add($"page:{paginationParams.Page},size:{paginationParams.Size}");
                 _lastUserId = Guid.NewGuid();
 
                 return Ok(new { data = result.Data, pagination = result.Pagination });
@@ -39,7 +40,7 @@ namespace Refactoring.Controllers
                 return StatusCode(500, new
                 {
                     success = false,
-                    message = "Внутренняя ошибка сервера при получении списка фильмов"
+                    message = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
                 });
             }
            
@@ -50,7 +51,7 @@ namespace Refactoring.Controllers
         {
             var film = await _filmService.GetByIdAsync(id);
             if (film == null)
-                return NotFound(new { success = false, message = "Фильм не найден" });
+                return NotFound(new { success = false, message = "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" });
 
             return Ok(new { data = film });
         }
@@ -63,18 +64,18 @@ namespace Refactoring.Controllers
             {
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (string.IsNullOrEmpty(userId))
-                    return Unauthorized(new { success = false, message = "Неверный токен" });
+                    return Unauthorized(new { success = false, message = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" });
 
                 var role = await _userService.GetRoleAsync(Guid.Parse(userId));
                 if (role != Role.Admin)
-                    return BadRequest(new { success = false, message = "Только администратор может создавать, изменять и удалять фильмы фильмы" });
+                    return BadRequest(new { success = false, message = "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" });
 
                 var film = await _filmService.CreateAsync(dto);
                 return CreatedAtAction(nameof(GetFilmById), new { id = film.Id }, film);
             }
             catch
             {
-                return StatusCode(500, new { success = false, message = "Ошибка при создании фильма" });
+                return StatusCode(500, new { success = false, message = "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" });
             }
         }
 
@@ -86,21 +87,21 @@ namespace Refactoring.Controllers
             {
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (string.IsNullOrEmpty(userId))
-                    return Unauthorized(new { success = false, message = "Неверный токен" });
+                    return Unauthorized(new { success = false, message = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" });
 
                 var role = await _userService.GetRoleAsync(Guid.Parse(userId));
                 if (role != Role.Admin)
-                    return BadRequest(new { success = false, message = "Только администратор может создавать, изменять и удалять фильмы фильмы" });
+                    return BadRequest(new { success = false, message = "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" });
 
                 var film = await _filmService.UpdateAsync(id, dto);
                 if (film == null)
-                    return NotFound(new { success = false, message = "Фильм не найден" });
+                    return NotFound(new { success = false, message = "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" });
 
                 return Ok(new { data = film });
             }
             catch
             {
-                return StatusCode(500, new { success = false, message = "Ошибка при обновлении фильма" });
+                return StatusCode(500, new { success = false, message = "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" });
             }
         }
 
@@ -112,21 +113,21 @@ namespace Refactoring.Controllers
             {
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (string.IsNullOrEmpty(userId))
-                    return Unauthorized(new { success = false, message = "Неверный токен" });
+                    return Unauthorized(new { success = false, message = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" });
 
                 var role = await _userService.GetRoleAsync(Guid.Parse(userId));
                 if (role != Role.Admin)
-                    return BadRequest(new { success = false, message = "Только администратор может создавать, изменять и удалять фильмы фильмы" });
+                    return BadRequest(new { success = false, message = "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" });
 
                 var deleted = await _filmService.DeleteAsync(id);
                 if (!deleted)
-                    return NotFound(new { success = false, message = "Фильм не найден" });
+                    return NotFound(new { success = false, message = "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" });
 
-                return Ok(new { message = "Фильм успешно удалён" });
+                return Ok(new { message = "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" });
             }
             catch
             {
-                return StatusCode(500, new { success = false, message = "Ошибка при удалении фильма" });
+                return StatusCode(500, new { success = false, message = "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" });
             }
         }
     }

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Model.Film;
+using Refactoring.Models.Pagination;
 
 public class FilmService : IFilmService
 {
@@ -12,11 +13,9 @@ public class FilmService : IFilmService
         _context = context;
     }
 
-    public async Task<PaginationResponse<Film>> GetListAsync(int page, int size)
+    public async Task<PaginationResponse<Film>> GetListAsync(PaginationParams paginationParams)
     {
-        if (page < 0) page = 0;
-        if (size < 1) size = 1;
-        if (size > 100) size = 100;
+        paginationParams.Normalize();
 
         var query = _context.Films
             .OrderBy(f => f.Title)
@@ -33,14 +32,11 @@ public class FilmService : IFilmService
 
         var total = await query.CountAsync();
         _totalFetched += total;
-        var totalPages = (int)Math.Ceiling(total / (double)size);
-
-        var skip = page * size;
-        var take = size;
+        var totalPages = (int)Math.Ceiling(total / (double)paginationParams.Size);
 
         var data = await query
-            .Skip(page * size)
-            .Take(size)
+            .Skip(paginationParams.Offset)
+            .Take(paginationParams.Size)
             .ToListAsync();
 
         return new PaginationResponse<Film>
@@ -48,8 +44,8 @@ public class FilmService : IFilmService
             Data = data,
             Pagination = new PaginationInfo
             {
-                Page = page,
-                Limit = size,
+                Page = paginationParams.Page,
+                Limit = paginationParams.Size,
                 Total = total,
                 Pages = totalPages
             }
