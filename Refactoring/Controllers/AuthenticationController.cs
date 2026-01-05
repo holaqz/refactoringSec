@@ -40,17 +40,17 @@ namespace Refactoring.Controllers
         {
             try
             {
-                if (string.IsNullOrEmpty(email) || email.Length < 5 || !email.Contains("@"))
+                if (string.IsNullOrEmpty(email) || email.Length < MinEmailLength || !email.Contains("@"))
                     return BadRequest(new { success = false, message = "Email invalid" });
 
-                if (string.IsNullOrEmpty(password) || password.Length < 6)
+                if (string.IsNullOrEmpty(password) || password.Length < MinPasswordLength)
                     return BadRequest(new { success = false, message = "Password invalid" });
 
 
-                if (string.IsNullOrEmpty(firstName) || firstName.Length < 2)
+                if (string.IsNullOrEmpty(firstName) || firstName.Length < MinNameLength)
                     return BadRequest(new { success = false, message = "First name invalid" });
 
-                if (string.IsNullOrEmpty(lastName) || lastName.Length < 2)
+                if (string.IsNullOrEmpty(lastName) || lastName.Length < MinNameLength)
                     return BadRequest(new { success = false, message = "Last name invalid" });
 
 
