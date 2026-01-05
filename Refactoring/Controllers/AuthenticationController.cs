@@ -10,13 +10,16 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
 
-
 namespace Refactoring.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
+        private const int MinEmailLength = 5;
+        private const int MinPasswordLength = 6;
+        private const int MinNameLength = 2;
+
         private readonly ApplicationDbContext _context;
         private readonly IConfiguration _configuration;
 

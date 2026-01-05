@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Metadata;
 
 namespace Refactoring.Controllers
 {
@@ -13,6 +14,8 @@ namespace Refactoring.Controllers
     [Route("api/[controller]")]
     public class HallsController : ControllerBase
     {
+        private const int maxPageSize = 100;
+        private const int minPageSize = 1;
         private readonly IHallService _hallService;
         private readonly ISeatService _seatService;
         private readonly ISeatCategoryService _seatCategoryService;
@@ -150,8 +153,8 @@ namespace Refactoring.Controllers
             {
                 
                 if (page < 0) page = 0;
-                if (size < 1) size = 1;
-                if (size > 100) size = 100;
+                if (size < minPageSize) size = minPageSize;
+                if (size > maxPageSize) size = maxPageSize;
 
                 var result = await _hallService.GetListAsync(page, size);
                 
