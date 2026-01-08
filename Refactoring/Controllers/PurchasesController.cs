@@ -8,13 +8,13 @@ using System.Threading.Tasks;
 [Route("purchases")]
 public class PurchasesController : ControllerBase
 {
-    private readonly PurchaseFacade _purchaseService;
+    private readonly IPurchaseService _purchaseService;
     private readonly IUserService _userService;
     private bool _debugMode = true;
 
-    public PurchasesController(PurchaseFacade purchaseFacade, IUserService userService)
+    public PurchasesController(IPurchaseService purchaseService, IUserService userService)
     {
-        _purchaseService = purchaseFacade;
+        _purchaseService = purchaseService;
         _userService = userService;
     }
 
