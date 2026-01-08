@@ -106,7 +106,15 @@ namespace Refactoring.Controllers
                     });
                 }
 
-                var userRole = await _userService.GetRoleAsync(userGuid);
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
+                if (!isAdmin)
+                {
+                    return BadRequest(new {
+                        success = false,
+                        message = "Пользователь не является админом",
+                        currentRole = "NOT_ADMIN"
+                    });
+                }
 
                 
                 var existingCategory = await _context?.SeatCategories?
@@ -363,14 +371,14 @@ namespace Refactoring.Controllers
                     return Unauthorized(new { success = false, message = "Неверный токен" });
                 }
 
-                var userRole = await _userService.GetRoleAsync(Guid.Parse(userId));
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
 
-                if (userRole != Role.Admin)
+                if (!isAdmin)
                 {
                     return BadRequest(new { success = false, message = "Пользователь не является админом" });
                 }
 
-                
+
                 if (!string.IsNullOrEmpty(request.Name))
                 {
                     var nameExists = await _context?.SeatCategories?
@@ -439,9 +447,9 @@ namespace Refactoring.Controllers
                     return Unauthorized(new { success = false, message = "Неверный токен" });
                 }
 
-                var userRole = await _userService.GetRoleAsync(Guid.Parse(userId));
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
 
-                if (userRole != Role.Admin)
+                if (!isAdmin)
                 {
                     return BadRequest(new { success = false, message = "Пользователь не является админом" });
                 }

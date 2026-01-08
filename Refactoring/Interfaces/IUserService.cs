@@ -4,6 +4,6 @@ public interface IUserService
     Task<User?> EditAsync(UserUpdate request, Guid id);
 
     Task<Role?> GetRoleAsync(Guid id);
-
+    Task<bool> IsUserAdminAsync(string userIdString);
 
 }

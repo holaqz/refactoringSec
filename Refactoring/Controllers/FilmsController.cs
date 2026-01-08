@@ -73,8 +73,8 @@ namespace Refactoring.Controllers
                 if (string.IsNullOrEmpty(userId))
                     return Unauthorized(new { success = false, message = " " });
 
-                var role = await _userService.GetRoleAsync(Guid.Parse(userId));
-                if (role != Role.Admin)
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
+                if (!isAdmin)
                     return BadRequest(new { success = false, message = "   ,     " });
 
                 var film = await _filmService.CreateAsync(dto);
@@ -96,8 +96,8 @@ namespace Refactoring.Controllers
                 if (string.IsNullOrEmpty(userId))
                     return Unauthorized(new { success = false, message = " " });
 
-                var role = await _userService.GetRoleAsync(Guid.Parse(userId));
-                if (role != Role.Admin)
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
+                if (!isAdmin)
                     return BadRequest(new { success = false, message = "   ,     " });
 
                 var film = await _filmService.UpdateAsync(id, dto);
@@ -122,8 +122,8 @@ namespace Refactoring.Controllers
                 if (string.IsNullOrEmpty(userId))
                     return Unauthorized(new { success = false, message = " " });
 
-                var role = await _userService.GetRoleAsync(Guid.Parse(userId));
-                if (role != Role.Admin)
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
+                if (!isAdmin)
                     return BadRequest(new { success = false, message = "   ,     " });
 
                 var deleted = await _filmService.DeleteAsync(id);

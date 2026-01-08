@@ -68,30 +68,29 @@ namespace Refactoring.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (string.IsNullOrEmpty(userId))
                 {
-                    return Unauthorized(new { 
-                        success = false, 
+                    return Unauthorized(new {
+                        success = false,
                         message = "Неверный токен",
                         errorCode = "INVALID_TOKEN"
                     });
                 }
 
-                
                 Guid userGuid;
                 if (!Guid.TryParse(userId, out userGuid))
                 {
-                    return BadRequest(new { 
-                        success = false, 
-                        message = "Invalid user ID format" 
+                    return BadRequest(new {
+                        success = false,
+                        message = "Invalid user ID format"
                     });
                 }
 
-                var userRole = await _userService.GetRoleAsync(userGuid);
-                if (userRole != Role.Admin)
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
+                if (!isAdmin)
                 {
-                    return BadRequest(new { 
-                        success = false, 
+                    return BadRequest(new {
+                        success = false,
                         message = "Пользователь не является админом",
-                        currentRole = userRole?.ToString() 
+                        currentRole = "NOT_ADMIN"
                     });
                 }
 
@@ -251,7 +250,7 @@ namespace Refactoring.Controllers
         {
             try
             {
-                
+
                 if (request == null)
                     return BadRequest(new { success = false, message = "Request is null" });
 
@@ -265,15 +264,15 @@ namespace Refactoring.Controllers
                     });
                 }
 
-                
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (string.IsNullOrEmpty(userId))
                 {
                     return Unauthorized(new { success = false, message = "Неверный токен" });
                 }
 
-                var userRole = await _userService.GetRoleAsync(Guid.Parse(userId));
-                if (userRole != Role.Admin)
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
+                if (!isAdmin)
                 {
                     return BadRequest(new { success = false, message = "Пользователь не является админом" });
                 }
@@ -333,7 +332,11 @@ namespace Refactoring.Controllers
                     return Unauthorized(new { success = false, message = "Неверный токен" });
                 }
 
-                var userRole = await _userService.GetRoleAsync(Guid.Parse(userId));
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
+                if (!isAdmin)
+                {
+                    return BadRequest(new { success = false, message = "Пользователь не является админом" });
+                }
 
 
                 var seats = await _seatService.GetSeatsByHallIdAsync(id);
@@ -469,8 +472,8 @@ namespace Refactoring.Controllers
                     return Unauthorized(new { success = false, message = "Неверный токен" });
                 }
 
-                var userRole = await _userService.GetRoleAsync(Guid.Parse(userId));
-                if (userRole != Role.Admin)
+                var isAdmin = await _userService.IsUserAdminAsync(userId);
+                if (!isAdmin)
                 {
                     return BadRequest(new { success = false, message = "Пользователь не является админом" });
                 }

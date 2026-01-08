@@ -87,9 +87,8 @@ public class SessionsController : ControllerBase
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(userId)) return Unauthorized(new { success = false, message = "Неверный токен" });
 
-            roleString = (await _userService.GetRoleAsync(Guid.Parse(userId))).ToString();
-
-            if (roleString != "Admin")
+            var isAdmin = await _userService.IsUserAdminAsync(userId);
+            if (!isAdmin)
                 return BadRequest("Недостаточно прав");
            
 
@@ -140,8 +139,8 @@ public class SessionsController : ControllerBase
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(userId)) return Unauthorized(new { success = false, message = "Неверный токен" });
 
-            var userRole = await _userService.GetRoleAsync(Guid.Parse(userId));
-            if (userRole != Role.Admin) return BadRequest(new { success = false, message = "Только администратор может редактировать сеансы" });
+            var isAdmin = await _userService.IsUserAdminAsync(userId);
+            if (!isAdmin) return BadRequest(new { success = false, message = "Только администратор может редактировать сеансы" });
 
             var session = await _sessionService.UpdateAsync(id, dto);
             if (session == null) return NotFound(new { success = false, message = $"Сеанс с ID {id} не найден" });
@@ -186,8 +185,8 @@ public class SessionsController : ControllerBase
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(userId)) return Unauthorized(new { success = false, message = "Неверный токен" });
 
-            var userRole = await _userService.GetRoleAsync(Guid.Parse(userId));
-            if (userRole != Role.Admin) return BadRequest(new { success = false, message = "Только администратор может удалять сеансы" });
+            var isAdmin = await _userService.IsUserAdminAsync(userId);
+            if (!isAdmin) return BadRequest(new { success = false, message = "Только администратор может удалять сеансы" });
 
             var deleted = await _sessionService.DeleteAsync(id);
             if (!deleted) return NotFound(new { success = false, message = $"Сеанс с ID {id} не найден" });

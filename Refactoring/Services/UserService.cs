@@ -254,7 +254,18 @@ public class UserService : IUserService
 
     public async Task<List<User>> GetUsersByRoleAsync(Role role)
     {
-        
         return new List<User>();
+    }
+
+    public async Task<bool> IsUserAdminAsync(string userIdString)
+    {
+        if (string.IsNullOrEmpty(userIdString))
+            return false;
+
+        if (!Guid.TryParse(userIdString, out Guid userId))
+            return false;
+
+        var role = await GetRoleAsync(userId);
+        return role == Role.Admin;
     }
 }
