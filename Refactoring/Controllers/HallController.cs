@@ -403,7 +403,7 @@ namespace Refactoring.Controllers
             {
                 
                 var seats = await _seatService.GetSeatsByHallIdAsync(id);
-                var categories = await _seatCategoryService.GetCategoriesBySeatIdAsync(seats, s => s.CategotyId);
+                var categories = await _seatCategoryService.GetCategoriesBySeatIdAsync(seats, s => s.CategoryId);
                 var rows = await _hallService.GetHallsRowsAsync(id);
                 var hallInfo = await _hallService.GetByIdAsync(id); 
 

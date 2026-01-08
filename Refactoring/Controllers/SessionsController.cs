@@ -106,7 +106,7 @@ public class SessionsController : ControllerBase
             var seats = await _seatService.GetSeatsByHallIdAsync(dto.HallId);
 
 
-            var categories = await _seatCategoryService.GetCategoriesBySeatIdAsync(seats, s => s.CategotyId);;
+            var categories = await _seatCategoryService.GetCategoriesBySeatIdAsync(seats, s => s.CategoryId);
 
             var isTicketCreated = await _ticketService.CreateTicketAsync(seats, categories, session.Id);
 
@@ -154,7 +154,7 @@ public class SessionsController : ControllerBase
 
                 var seats = await _seatService.GetSeatsByHallIdAsync(hallId);
 
-                var categories = await _seatCategoryService.GetCategoriesBySeatIdAsync(seats, s => s.CategotyId); ;
+                var categories = await _seatCategoryService.GetCategoriesBySeatIdAsync(seats, s => s.CategoryId);
 
                 var isTicketCreated = await _ticketService.CreateTicketAsync(seats, categories, session.Id);
 

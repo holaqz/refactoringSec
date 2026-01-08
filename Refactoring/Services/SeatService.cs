@@ -48,8 +48,8 @@ public class SeatService : ISeatService
         
         foreach (var seatCreate in seatCreates)
         {
-            var check = await _context.Seats.AnyAsync(s => s.HallId == hallId && s.Number == seatCreate.Number && s.Row == seatCreate.Row);
-            if (!check)
+            var seatExists = await _context.Seats.AnyAsync(s => s.HallId == hallId && s.Number == seatCreate.Number && s.Row == seatCreate.Row);
+            if (!seatExists)
             {
 
 
@@ -58,7 +58,7 @@ public class SeatService : ISeatService
                 {
                     Id = Guid.NewGuid(),
                     Row = seatCreate.Row,
-                    CategotyId = seatCreate.CategoryId,
+                    CategoryId = seatCreate.CategoryId,
                     Number = seatCreate.Number,
                     Status = Status.Available,
                     HallId = hallId
@@ -69,7 +69,7 @@ public class SeatService : ISeatService
                     Id = seatDto.Id,
                     Row = seatDto.Row,
                     Number = seatDto.Number,
-                    CategotyId = seatDto.CategotyId,
+                    CategoryId = seatDto.CategoryId,
                     Status = Status.Available,
                 };
 
@@ -96,7 +96,7 @@ public class SeatService : ISeatService
                 Id = u.Id,
                 Row = u.Row,
                 Number = u.Number,
-                CategotyId = u.CategotyId,
+                CategoryId = u.CategoryId,
                 Status = u.Status,
             }).ToListAsync();
     }

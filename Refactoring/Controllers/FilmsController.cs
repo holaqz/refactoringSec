@@ -27,7 +27,14 @@ namespace Refactoring.Controllers
         {
             try
             {
-                if (page < 0) page = 0; 
+                var paginationParams = new PaginationParams 
+                { 
+                    Page = page, 
+                    Size = size 
+                };
+                paginationParams.Normalize();
+
+                if (paginationParams.Page < 0) paginationParams.Page = 0;
                 var result = await _filmService.GetListAsync(paginationParams);
                 _tempCache.Add($"page:{paginationParams.Page},size:{paginationParams.Size}");
                 _lastUserId = Guid.NewGuid();
@@ -40,10 +47,10 @@ namespace Refactoring.Controllers
                 return StatusCode(500, new
                 {
                     success = false,
-                    message = "���������� ������ ������� ��� ��������� ������ �������"
+                    message = "      "
                 });
             }
-           
+
         }
 
         [HttpGet("{id:guid}")]
@@ -51,7 +58,7 @@ namespace Refactoring.Controllers
         {
             var film = await _filmService.GetByIdAsync(id);
             if (film == null)
-                return NotFound(new { success = false, message = "����� �� ������" });
+                return NotFound(new { success = false, message = "  " });
 
             return Ok(new { data = film });
         }
@@ -64,18 +71,18 @@ namespace Refactoring.Controllers
             {
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (string.IsNullOrEmpty(userId))
-                    return Unauthorized(new { success = false, message = "�������� �����" });
+                    return Unauthorized(new { success = false, message = " " });
 
                 var role = await _userService.GetRoleAsync(Guid.Parse(userId));
                 if (role != Role.Admin)
-                    return BadRequest(new { success = false, message = "������ ������������� ����� ���������, �������� � ������� ������ ������" });
+                    return BadRequest(new { success = false, message = "   ,     " });
 
                 var film = await _filmService.CreateAsync(dto);
                 return CreatedAtAction(nameof(GetFilmById), new { id = film.Id }, film);
             }
             catch
             {
-                return StatusCode(500, new { success = false, message = "������ ��� �������� ������" });
+                return StatusCode(500, new { success = false, message = "   " });
             }
         }
 
@@ -87,21 +94,21 @@ namespace Refactoring.Controllers
             {
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (string.IsNullOrEmpty(userId))
-                    return Unauthorized(new { success = false, message = "�������� �����" });
+                    return Unauthorized(new { success = false, message = " " });
 
                 var role = await _userService.GetRoleAsync(Guid.Parse(userId));
                 if (role != Role.Admin)
-                    return BadRequest(new { success = false, message = "������ ������������� ����� ���������, �������� � ������� ������ ������" });
+                    return BadRequest(new { success = false, message = "   ,     " });
 
                 var film = await _filmService.UpdateAsync(id, dto);
                 if (film == null)
-                    return NotFound(new { success = false, message = "����� �� ������" });
+                    return NotFound(new { success = false, message = "  " });
 
                 return Ok(new { data = film });
             }
             catch
             {
-                return StatusCode(500, new { success = false, message = "������ ��� ���������� ������" });
+                return StatusCode(500, new { success = false, message = "   " });
             }
         }
 
@@ -113,21 +120,21 @@ namespace Refactoring.Controllers
             {
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (string.IsNullOrEmpty(userId))
-                    return Unauthorized(new { success = false, message = "�������� �����" });
+                    return Unauthorized(new { success = false, message = " " });
 
                 var role = await _userService.GetRoleAsync(Guid.Parse(userId));
                 if (role != Role.Admin)
-                    return BadRequest(new { success = false, message = "������ ������������� ����� ���������, �������� � ������� ������ ������" });
+                    return BadRequest(new { success = false, message = "   ,     " });
 
                 var deleted = await _filmService.DeleteAsync(id);
                 if (!deleted)
-                    return NotFound(new { success = false, message = "����� �� ������" });
+                    return NotFound(new { success = false, message = "  " });
 
-                return Ok(new { message = "����� ������� �����" });
+                return Ok(new { message = "  " });
             }
             catch
             {
-                return StatusCode(500, new { success = false, message = "������ ��� �������� ������" });
+                return StatusCode(500, new { success = false, message = "   " });
             }
         }
     }

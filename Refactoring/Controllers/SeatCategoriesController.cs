@@ -448,7 +448,7 @@ namespace Refactoring.Controllers
 
                 
                 var categoryInUse = await _context?.Seats?
-                    .AnyAsync(s => s.CategotyId == id);
+                    .AnyAsync(s => s.CategoryId == id);
                 
                 if (categoryInUse)
                 {
@@ -457,7 +457,7 @@ namespace Refactoring.Controllers
                         success = false,
                         message = "Невозможно удалить категорию, так как она используется местами",
                         errorCode = "CATEGORY_IN_USE",
-                        seatCount = await _context.Seats.CountAsync(s => s.CategotyId == id)
+                        seatCount = await _context.Seats.CountAsync(s => s.CategoryId == id)
                     });
                 }
 
@@ -532,7 +532,7 @@ namespace Refactoring.Controllers
             try
             {
                 return await _context.Seats
-                    .CountAsync(s => s.CategotyId == categoryId);
+                    .CountAsync(s => s.CategoryId == categoryId);
             }
             catch
             {

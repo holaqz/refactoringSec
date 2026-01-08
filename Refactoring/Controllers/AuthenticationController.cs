@@ -209,7 +209,7 @@ namespace Refactoring.Controllers
 
         [HttpPost("logout")]
         [Authorize]
-        public async Task<IActionResult> LogoutUser()
+        public async Task<IActionResult> Logout()
         {
             try
             {

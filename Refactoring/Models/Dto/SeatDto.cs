@@ -4,7 +4,7 @@ public class SeatDto : Entity
 
     public required int Number { get; set; }
 
-    public required Guid CategotyId { get; set; }
+    public required Guid CategoryId { get; set; }
 
     public required Status Status { get; set; }
 

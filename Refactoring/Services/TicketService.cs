@@ -21,7 +21,7 @@ public class TicketService : ITicketService
 
         foreach (var seat in seats)
         {
-            if (categoryDict.TryGetValue(seat.CategotyId, out var seatCategory))
+            if (categoryDict.TryGetValue(seat.CategoryId, out var seatCategory))
             {
                 var ticket = new TicketDto
                 {
